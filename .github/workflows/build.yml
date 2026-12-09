@@ -1,25 +1,27 @@
-name: Build 4.Do APK
 
+Build · YML
+name: Build 4.Do APK
+ 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-
+ 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+ 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-
+ 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
+ 
       - name: Setup Capacitor project
         run: |
           mkdir -p www
@@ -29,19 +31,19 @@ jobs:
           echo '{"appId":"com.fourdo.app","appName":"4.Do","webDir":"www"}' > capacitor.config.json
           npx cap add android
           npx cap sync android
-
+ 
       - name: Make alarm ring until dismissed
         run: |
           python3 - <<'PY'
           import re, pathlib
           base = pathlib.Path('node_modules/@capacitor/local-notifications/android/src/main/java')
-
+ 
           def patch(name, pattern, repl):
               f = next(base.rglob(name))
               text, n = re.subn(pattern, repl, f.read_text())
               assert n > 0, 'Patch failed: ' + name
               f.write_text(text)
-
+ 
           # Sound repeats until the notification is opened or cleared
           # Ring until dismissed + open the app full screen (even on lock screen)
           patch('LocalNotificationManager.java',
@@ -49,7 +51,7 @@ jobs:
                 r'\g<0> mBuilder.setFullScreenIntent(\1.contentIntent, true); \1 = mBuilder.build(); \1.flags |= android.app.Notification.FLAG_INSISTENT;')
           # Use alarm volume instead of notification volume
           patch('NotificationChannelManager.java', r'USAGE_NOTIFICATION\w*', 'USAGE_ALARM')
-
+ 
           # Android keeps old channel settings, so use a new channel id
           p = pathlib.Path('android/app/src/main/assets/public/index.html')
           h = p.read_text()
@@ -67,7 +69,7 @@ jobs:
           assert n == 1, 'Move-tasks handler not found'
           p.write_text(h)
           PY
-
+ 
       - name: Enable mic voice typing
         run: |
           M=android/app/src/main/AndroidManifest.xml
@@ -79,72 +81,85 @@ jobs:
           js = r'''
           <script>
           (function () {
-                      var C = window.Capacitor;
-                      if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
-                      var SR = C.registerPlugin('SpeechRecognition');
-                      var listening = false, curBtn = null;
-                      function setBtn(id, on) { var b = document.getElementById(id); if (b) b.classList.toggle('listening', on); }
-                      async function stopAll() {
-                        try { await SR.stop(); } catch (e) {}
-                        try { await SR.removeAllListeners(); } catch (e) {}
-                        listening = false;
-                        if (curBtn) setBtn(curBtn, false);
-                        curBtn = null;
-                      }
-                      window.toggleVoiceInput = async function (inputId, btnId) {
-                        try { if (typeof markUserInteraction === 'function') markUserInteraction(); } catch (e) {}
-                        if (listening) { await stopAll(); return; }
-                        try {
-                          var av = await SR.available();
-                          if (!av.available) { showToast('Phone mein Google voice service nahi mili'); return; }
-                          var p = await SR.checkPermissions();
-                          if (p.speechRecognition !== 'granted') { p = await SR.requestPermissions(); }
-                          if (p.speechRecognition !== 'granted') { showToast('Mic permission Allow karein'); return; }
-                          var inputEl = document.getElementById(inputId);
-                          var base = inputEl && inputEl.value.trim() ? inputEl.value.trim() + ' ' : '';
-                          var lang = 'en-US';
-                          try { lang = detectKeypadOrTextLang(base); } catch (e) {}
-                          await SR.removeAllListeners();
-                          SR.addListener('partialResults', function (d) {
-                            if (inputEl && d && d.matches && d.matches[0]) inputEl.value = (base + d.matches[0]).trim();
-                          });
-                          SR.addListener('listeningState', function (d) {
-                            if (d && d.status === 'stopped') {
-                              listening = false;
-                              if (curBtn) setBtn(curBtn, false);
-                              curBtn = null;
-                              if (inputEl && inputEl.value.trim()) inputEl.focus();
-                            }
-                          });
-                          listening = true; curBtn = btnId; setBtn(btnId, true);
-                          showToast('Boliye... sun raha hoon');
-                          await SR.start({ language: lang, maxResults: 1, partialResults: true, popup: false });
-                        } catch (e) {
-                          listening = false; setBtn(btnId, false);
-                          showToast('Voice error: ' + (e && e.message ? e.message : e));
-                        }
-                      };
-                    setTimeout(function () { try { showToast('Voice v2 ready'); } catch (e) {} }, 2500);
-                    })();
+            function say(m) { try { showToast(m); } catch (e) {} }
+            function later(m) { setTimeout(function () { say(m); }, 2500); setTimeout(function () { say(m); }, 8000); }
+            try {
+              var C = window.Capacitor;
+              if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
+              var SR = null;
+              try { SR = C.registerPlugin('SpeechRecognition'); } catch (e1) { SR = null; }
+              if (!SR && C.Plugins) { SR = C.Plugins.SpeechRecognition || null; }
+              if (!SR) { later('Voice setup: plugin missing'); return; }
+              var listening = false, curBtn = null;
+              function setBtn(id, on) { var b = document.getElementById(id); if (b) b.classList.toggle('listening', on); }
+              async function stopAll() {
+                try { await SR.stop(); } catch (e) {}
+                try { await SR.removeAllListeners(); } catch (e) {}
+                listening = false;
+                if (curBtn) setBtn(curBtn, false);
+                curBtn = null;
+              }
+              window.toggleVoiceInput = async function (inputId, btnId) {
+                try { if (typeof markUserInteraction === 'function') markUserInteraction(); } catch (e) {}
+                if (listening) { await stopAll(); return; }
+                try {
+                  var av = await SR.available();
+                  if (!av.available) { say('Phone mein Google voice service nahi mili'); return; }
+                  var p = await SR.checkPermissions();
+                  if (p.speechRecognition !== 'granted') { p = await SR.requestPermissions(); }
+                  if (p.speechRecognition !== 'granted') { say('Mic permission Allow karein'); return; }
+                  var inputEl = document.getElementById(inputId);
+                  var base = inputEl && inputEl.value.trim() ? inputEl.value.trim() + ' ' : '';
+                  var lang = 'en-US';
+                  try { lang = detectKeypadOrTextLang(base); } catch (e) {}
+                  try { await SR.removeAllListeners(); } catch (e) {}
+                  SR.addListener('partialResults', function (d) {
+                    if (inputEl && d && d.matches && d.matches[0]) inputEl.value = (base + d.matches[0]).trim();
+                  });
+                  SR.addListener('listeningState', function (d) {
+                    if (d && d.status === 'stopped') {
+                      listening = false;
+                      if (curBtn) setBtn(curBtn, false);
+                      curBtn = null;
+                      if (inputEl && inputEl.value.trim()) inputEl.focus();
+                    }
+                  });
+                  listening = true; curBtn = btnId; setBtn(btnId, true);
+                  say('Boliye... sun raha hoon');
+                  await SR.start({ language: lang, maxResults: 1, partialResults: true, popup: false });
+                } catch (e) {
+                  listening = false; setBtn(btnId, false);
+                  say('Voice error: ' + (e && e.message ? e.message : e));
+                }
+              };
+              later('Voice v3 ready');
+            } catch (err) {
+              later('Voice setup error: ' + (err && err.message ? err.message : err));
+            }
+          })();
           </script>
           '''
           assert '</body>' in h, 'body tag not found'
           p.write_text(h.replace('</body>', js + '</body>'))
           PY
-
+          echo "--- injected? ---"
+          grep -c "Voice v3 ready" android/app/src/main/assets/public/index.html
+          echo "--- plugins registered ---"
+          cat android/app/src/main/assets/capacitor.plugins.json
+ 
       - name: Add Android permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application#' $M
           cat $M
-
+ 
       - name: Open app on lock screen when alarm fires
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />\n    <application#' $M
           sed -i '0,/<activity /s#<activity #<activity android:showWhenLocked="true" android:turnScreenOn="true" #' $M
           grep -n "showWhenLocked\|FULL_SCREEN" $M
-
+ 
       - name: Add 30 sec alarm ringtone
         run: |
           mkdir -p android/app/src/main/res/raw
@@ -175,26 +190,27 @@ jobs:
           print('alarm_tone.wav ready')
           PY
           ls -la android/app/src/main/res/raw
-
+ 
       - name: Use fixed signing key
         run: |
           mkdir -p ~/.android
           cp debug.keystore ~/.android/debug.keystore
-
+ 
       - name: Set a new app version for every build
         run: |
           G=android/app/build.gradle
           sed -i "s/versionCode [0-9][0-9]*/versionCode ${{ github.run_number }}/" $G
           sed -i "s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" $G
           grep -n "versionCode\|versionName" $G
-
+ 
       - name: Build APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
+ 
       - uses: actions/upload-artifact@v4
         with:
           name: 4do-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+ 
