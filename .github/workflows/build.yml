@@ -59,6 +59,12 @@ jobs:
           key = 'function handleNativeNotificationTap(notification) {'
           assert key in h, 'Tap handler not found'
           h = h.replace(key, key + ' try { LN.removeAllDeliveredNotifications(); } catch (e) {}')
+          # Move-tasks alarm: show the prompt and ring (instead of silently opening the list)
+          h, n = re.subn(r'stopAllRingtoneLoops\(\);\s*resetAlertTitle\(\);\s*openMoveTasksModal\(\);\s*return;',
+                         "closeAllOverlays(true); document.getElementById('backdrop').classList.add('active'); "
+                         "document.getElementById('morningMovePromptModal').classList.add('active'); startRingtoneLoop(); return;",
+                         h, count=1)
+          assert n == 1, 'Move-tasks handler not found'
           p.write_text(h)
           PY
 
