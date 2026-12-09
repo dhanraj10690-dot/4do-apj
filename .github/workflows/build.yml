@@ -124,6 +124,7 @@ jobs:
                           showToast('Voice error: ' + (e && e.message ? e.message : e));
                         }
                       };
+                    setTimeout(function () { try { showToast('Voice v2 ready'); } catch (e) {} }, 2500);
                     })();
           </script>
           '''
