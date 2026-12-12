@@ -53,8 +53,6 @@ jobs:
           # Android keeps old channel settings, so use a new channel id
           p = pathlib.Path('android/app/src/main/assets/public/index.html')
           h = p.read_text()
-          assert 'fourdo_alarm_v2' in h, 'Channel id not found'
-          h = h.replace('fourdo_alarm_v2', 'fourdo_alarm_v3')
           # When the alarm screen opens, stop the notification sound (the app rings itself)
           key = 'function handleNativeNotificationTap(notification) {'
           assert key in h, 'Tap handler not found'
@@ -130,8 +128,7 @@ jobs:
                   say('Voice error: ' + (e && e.message ? e.message : e));
                 }
               };
-              later('Voice v3 ready');
-            } catch (err) {
+                      } catch (err) {
               later('Voice setup error: ' + (err && err.message ? err.message : err));
             }
           })();
@@ -141,7 +138,7 @@ jobs:
           p.write_text(h.replace('</body>', js + '</body>'))
           PY
           echo "--- injected? ---"
-          grep -c "Voice v3 ready" android/app/src/main/assets/public/index.html
+          grep -c "Voice setup" android/app/src/main/assets/public/index.html
           echo "--- plugins registered ---"
           cat android/app/src/main/assets/capacitor.plugins.json
 
@@ -187,6 +184,35 @@ jobs:
           w.close()
           print('alarm_tone.wav ready')
           PY
+          ls -la android/app/src/main/res/raw
+
+      - name: Create ringtone files for every tone
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          const html = fs.readFileSync('android/app/src/main/assets/public/index.html', 'utf8');
+          const a = html.indexOf('/*RINGSYNTH_START*/');
+          const b = html.indexOf('/*RINGSYNTH_END*/');
+          if (a < 0 || b < 0) throw new Error('Ringtone code not found in index.html');
+          const api = new Function(html.slice(a, b) + '; return { RING_TONES, renderRingtone };')();
+          const sr = 16000;
+          const total = sr * 24;
+          fs.mkdirSync('android/app/src/main/res/raw', { recursive: true });
+          Object.keys(api.RING_TONES).forEach(name => {
+            const clip = api.renderRingtone(name, sr);
+            const buf = Buffer.alloc(44 + total * 2);
+            buf.write('RIFF', 0); buf.writeUInt32LE(36 + total * 2, 4); buf.write('WAVE', 8);
+            buf.write('fmt ', 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22);
+            buf.writeUInt32LE(sr, 24); buf.writeUInt32LE(sr * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34);
+            buf.write('data', 36); buf.writeUInt32LE(total * 2, 40);
+            for (let i = 0; i < total; i++) {
+              const v = Math.max(-1, Math.min(1, clip[i % clip.length]));
+              buf.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
+            }
+            fs.writeFileSync('android/app/src/main/res/raw/alarm_' + name + '.wav', buf);
+            console.log('created alarm_' + name + '.wav');
+          });
+          JS
           ls -la android/app/src/main/res/raw
 
       - name: Use fixed signing key
