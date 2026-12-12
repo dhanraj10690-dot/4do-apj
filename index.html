@@ -395,11 +395,11 @@
       display: inline-block;
       background: #111;
       color: #fff;
-      padding: 6px 14px;
+      padding: 3px 11px;
       border-radius: 20px;
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 800;
-      margin: 8px 0 6px 0;
+      margin: 0;
       letter-spacing: 0.5px;
     }
 
@@ -786,8 +786,7 @@
   </div>
 
   <div class="modal-box alarm-modal" id="alarmModal">
-    <h3>Task Time Alarm</h3>
-    <div class="time-badge-pill" id="ringingTaskTimeBadge">08:00 AM</div>
+    <h3 style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px;">Task Time Alarm <span class="time-badge-pill" id="ringingTaskTimeBadge">08:00 AM</span></h3>
     <p id="ringingTaskText" style="font-size:15px; color:#b91c1c; font-weight:800; margin-bottom:6px;">Task Name</p>
     <div style="font-size:10.5px; font-weight:800; text-transform:uppercase; opacity:0.8; margin-bottom:4px; text-align:left;">Overview & Quick Move:</div>
     <div class="move-list-container" id="alarmMoveListContainer" style="max-height: 165px; margin-bottom: 8px;"></div>
@@ -1528,6 +1527,11 @@ function renderRingtone(name, sr) {
       return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
 
+    function formatDateDMY(str) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : String(str || '');
+    }
+
     function formatTime12Hour(hhmm) {
       if (!hhmm || !hhmm.includes(':')) return '';
       const parts = hhmm.split(':');
@@ -1927,7 +1931,7 @@ function renderRingtone(name, sr) {
             <div style="font-size:11.5px; font-weight:800; ${t.completed ? 'text-decoration:line-through; opacity:0.65;' : ''}">${escapeHtml(t.text)}</div>
             <div class="drawer-card-meta">
               <span>${t.box.toUpperCase()}</span>
-              <span>Date: ${escapeHtml(t.createdDate || '')}${formattedTime ? ' | Time: ' + escapeHtml(formattedTime) : ''}</span>
+              <span>Date: ${escapeHtml(formatDateDMY(t.createdDate))}${formattedTime ? ' | Time: ' + escapeHtml(formattedTime) : ''}</span>
             </div>
           </div>
         `;
@@ -1981,7 +1985,7 @@ function renderRingtone(name, sr) {
               <div class="task-details">
                 <div class="task-text ${t.completed ? 'completed' : ''}">${escapeHtml(t.text)}</div>
                 <div class="task-meta">
-                  <span>Date: ${escapeHtml(displayDate)}</span>
+                  <span>Date: ${escapeHtml(formatDateDMY(displayDate))}</span>
                   ${formattedTime ? `<span>⏰ ${escapeHtml(formattedTime)}</span>` : ''}
                 </div>
               </div>
