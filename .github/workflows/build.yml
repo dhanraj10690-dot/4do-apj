@@ -66,81 +66,11 @@ jobs:
           p.write_text(h)
           PY
 
-      - name: Enable mic voice typing
+      - name: Allow phone speech service lookup
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#    <queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries>\n</manifest>#' $M
-          python3 - <<'PY'
-          import pathlib
-          p = pathlib.Path('android/app/src/main/assets/public/index.html')
-          h = p.read_text()
-          js = r'''
-          <script>
-          (function () {
-            function say(m) { try { showToast(m); } catch (e) {} }
-            function later(m) { setTimeout(function () { say(m); }, 2500); setTimeout(function () { say(m); }, 8000); }
-            try {
-              var C = window.Capacitor;
-              if (!(C && C.isNativePlatform && C.isNativePlatform())) return;
-              var SR = null;
-              try { SR = C.registerPlugin('SpeechRecognition'); } catch (e1) { SR = null; }
-              if (!SR && C.Plugins) { SR = C.Plugins.SpeechRecognition || null; }
-              if (!SR) { later('Voice setup: plugin missing'); return; }
-              var listening = false, curBtn = null;
-              function setBtn(id, on) { var b = document.getElementById(id); if (b) b.classList.toggle('listening', on); }
-              async function stopAll() {
-                try { await SR.stop(); } catch (e) {}
-                try { await SR.removeAllListeners(); } catch (e) {}
-                listening = false;
-                if (curBtn) setBtn(curBtn, false);
-                curBtn = null;
-              }
-              window.toggleVoiceInput = async function (inputId, btnId) {
-                try { if (typeof markUserInteraction === 'function') markUserInteraction(); } catch (e) {}
-                if (listening) { await stopAll(); return; }
-                try {
-                  var av = await SR.available();
-                  if (!av.available) { say('Phone mein Google voice service nahi mili'); return; }
-                  var p = await SR.checkPermissions();
-                  if (p.speechRecognition !== 'granted') { p = await SR.requestPermissions(); }
-                  if (p.speechRecognition !== 'granted') { say('Mic permission Allow karein'); return; }
-                  var inputEl = document.getElementById(inputId);
-                  var base = inputEl && inputEl.value.trim() ? inputEl.value.trim() + ' ' : '';
-                  var lang = 'en-US';
-                  try { lang = detectKeypadOrTextLang(base); } catch (e) {}
-                  try { await SR.removeAllListeners(); } catch (e) {}
-                  SR.addListener('partialResults', function (d) {
-                    if (inputEl && d && d.matches && d.matches[0]) inputEl.value = (base + d.matches[0]).trim();
-                  });
-                  SR.addListener('listeningState', function (d) {
-                    if (d && d.status === 'stopped') {
-                      listening = false;
-                      if (curBtn) setBtn(curBtn, false);
-                      curBtn = null;
-                      if (inputEl && inputEl.value.trim()) inputEl.focus();
-                    }
-                  });
-                  listening = true; curBtn = btnId; setBtn(btnId, true);
-                  say('Boliye... sun raha hoon');
-                  await SR.start({ language: lang, maxResults: 1, partialResults: true, popup: false });
-                } catch (e) {
-                  listening = false; setBtn(btnId, false);
-                  say('Voice error: ' + (e && e.message ? e.message : e));
-                }
-              };
-                      } catch (err) {
-              later('Voice setup error: ' + (err && err.message ? err.message : err));
-            }
-          })();
-          </script>
-          '''
-          assert '</body>' in h, 'body tag not found'
-          p.write_text(h.replace('</body>', js + '</body>'))
-          PY
-          echo "--- injected? ---"
-          grep -c "Voice setup" android/app/src/main/assets/public/index.html
-          echo "--- plugins registered ---"
-          cat android/app/src/main/assets/capacitor.plugins.json
+          grep -n "RecognitionService" $M
 
       - name: Add Android permissions
         run: |
