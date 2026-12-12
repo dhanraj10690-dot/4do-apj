@@ -430,6 +430,17 @@
       font-size: 11.5px;
     }
 
+    .task-num {
+      flex: 0 0 auto; min-width: 15px; height: 15px; padding: 0 3px; margin-top: 1px;
+      border-radius: 8px; font-size: 8.5px; font-weight: 600; line-height: 15px; text-align: center;
+      background: rgba(255,255,255,0.85); color: #111; border: 1px solid rgba(0,0,0,0.35);
+    }
+    .quadrant-box.expanded .task-num { min-width: 19px; height: 19px; line-height: 19px; font-size: 10.5px; }
+    .move-num {
+      flex: 0 0 auto; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px;
+      font-size: 12px; font-weight: 600; line-height: 21px; text-align: center; color: #111;
+      border: 1.5px solid #111; margin-right: 8px; box-sizing: border-box;
+    }
     .day-chips { display: flex; gap: 4px; flex-wrap: nowrap; }
     .day-chip {
       flex: 1; min-width: 0; padding: 6px 0; border-radius: 8px; border: 1.5px solid var(--border-main);
@@ -887,7 +898,7 @@
     </div>
 
     <div class="x-arrow"></div>
-    <div class="x-label">URGENCY</div>
+    <div class="x-label">URGENT</div>
   </div>
 
   <!-- Bottom Quick-Add Bar with Time Picker -->
@@ -1614,7 +1625,7 @@ function renderRingtone(name, sr) {
         set.add(day);
       }
       settings.dailyMoveDays = Array.from(set).sort((a, b) => a - b);
-      settings.lastMorningMoveDate = '';
+      resetMoveAlarmStamp();
       saveSettings();
       renderMoveDayChips();
     }
@@ -1867,10 +1878,11 @@ function renderRingtone(name, sr) {
         ? [...tasks].sort((a, b) => (a.id === activeAlarmTaskId ? -1 : b.id === activeAlarmTaskId ? 1 : 0))
         : tasks;
 
-      container.innerHTML = orderedTasks.map(t => {
+      container.innerHTML = orderedTasks.map((t, idx) => {
         const isRinging = activeAlarmTaskId && t.id === activeAlarmTaskId;
         return `
           <div class="move-task-row row-bg-${t.box} ${isRinging ? 'ringing-highlight' : ''}">
+            <span class="move-num" style="background: var(--${t.box}-bg);">${idx + 1}</span>
             <div class="move-task-info">
               <div class="move-task-title">${escapeHtml(t.text)}${isRinging ? '<span class="ringing-badge-inline">⏰ ALARM</span>' : ''}</div>
               <span class="move-task-heading-tag">${QUADRANT_LABELS[t.box]}${t.alarmTime ? ' • ' + formatTime12Hour(t.alarmTime) : ''}</span>
@@ -1914,12 +1926,15 @@ function renderRingtone(name, sr) {
       ['q1', 'q2', 'q3', 'q4'].forEach(box => {
         const listEl = document.getElementById(`list-${box}`);
         const boxTasks = tasks.filter(t => t.box === box);
-        listEl.innerHTML = boxTasks.map(t => {
+        const showNums = boxTasks.length >= 4;
+        listEl.innerHTML = boxTasks.map((t, taskIdx) => {
+          const numHtml = showNums ? `<span class="task-num">${taskIdx + 1}</span>` : '';
           const displayDate = t.createdDate || getTodayDateStr();
           const formattedTime = t.alarmTime ? formatTime12Hour(t.alarmTime) : '';
           if (editingTaskId === t.id) {
             return `
               <div class="task-item" onclick="event.stopPropagation()">
+                ${numHtml}
                 <div class="edit-form">
                   <input type="text" id="editText-${t.id}" value="${escapeAttr(t.text)}">
                   <div class="edit-row">
@@ -1943,6 +1958,7 @@ function renderRingtone(name, sr) {
           }
           return `
             <div class="task-item" onclick="event.stopPropagation()">
+              ${numHtml}
               <input type="checkbox" class="round-check" ${t.completed ? 'checked' : ''} onchange="toggleComplete('${t.id}')">
               <div class="task-details">
                 <div class="task-text ${t.completed ? 'completed' : ''}">${escapeHtml(t.text)}</div>
@@ -1974,8 +1990,99 @@ function renderRingtone(name, sr) {
       return String(str).replace(/"/g, '&quot;');
     }
 
+    let nativeSpeechPlugin;
+    function getNativeSpeech() {
+      if (nativeSpeechPlugin !== undefined) return nativeSpeechPlugin;
+      nativeSpeechPlugin = null;
+      try {
+        const C = window.Capacitor;
+        if (C && C.isNativePlatform && C.isNativePlatform()) {
+          try { nativeSpeechPlugin = C.registerPlugin('SpeechRecognition'); } catch (e) { nativeSpeechPlugin = null; }
+          if (!nativeSpeechPlugin && C.Plugins && C.Plugins.SpeechRecognition) nativeSpeechPlugin = C.Plugins.SpeechRecognition;
+        }
+      } catch (e) { nativeSpeechPlugin = null; }
+      return nativeSpeechPlugin;
+    }
+
+    const VOICE_IDLE_MS = 7000;
+    const VOICE_AFTER_SPEECH_MS = 3500;
+    const VOICE_MAX_MS = 30000;
+    let nvListening = false, nvBtnId = null, nvTimer = null, nvStart = 0, nvLast = 0, nvHeard = false, nvSession = 0;
+
+    function stopNativeVoice(silent) {
+      const SR = getNativeSpeech();
+      nvSession++;
+      if (nvTimer) { clearInterval(nvTimer); nvTimer = null; }
+      const wasOn = nvListening;
+      nvListening = false;
+      if (nvBtnId) {
+        const b = document.getElementById(nvBtnId);
+        if (b) b.classList.remove('listening');
+      }
+      nvBtnId = null;
+      if (SR) {
+        try { Promise.resolve(SR.stop()).catch(() => {}); } catch (e) {}
+        try { Promise.resolve(SR.removeAllListeners()).catch(() => {}); } catch (e) {}
+      }
+      if (wasOn && !silent) showToast('Mic band');
+    }
+
+    async function nativeVoiceToggle(SR, inputId, btnId) {
+      if (nvListening) { stopNativeVoice(); return; }
+      try {
+        try { await Promise.race([SR.stop(), new Promise(r => setTimeout(r, 800))]); } catch (e) {}
+        try { await SR.removeAllListeners(); } catch (e) {}
+        const av = await SR.available();
+        if (!av.available) { showToast('Phone mein Google voice service nahi mili'); return; }
+        let p = await SR.checkPermissions();
+        if (p.speechRecognition !== 'granted') p = await SR.requestPermissions();
+        if (p.speechRecognition !== 'granted') { showToast('Mic permission Allow karein'); return; }
+
+        const inputEl = document.getElementById(inputId);
+        const base = inputEl && inputEl.value.trim() ? inputEl.value.trim() + ' ' : '';
+        let lang = 'en-US';
+        try { lang = detectKeypadOrTextLang(base); } catch (e) {}
+
+        const session = ++nvSession;
+        nvListening = true; nvBtnId = btnId; nvStart = Date.now(); nvLast = nvStart; nvHeard = false;
+        const btnEl = document.getElementById(btnId);
+        if (btnEl) btnEl.classList.add('listening');
+        let lastText = '';
+
+        SR.addListener('partialResults', d => {
+          if (session !== nvSession) return;
+          const txt = d && d.matches && d.matches[0];
+          if (!txt) return;
+          if (txt !== lastText) { nvLast = Date.now(); nvHeard = true; lastText = txt; }
+          if (inputEl) inputEl.value = (base + txt).trim();
+        });
+        SR.addListener('listeningState', d => {
+          if (session !== nvSession) return;
+          if (d && d.status === 'stopped') stopNativeVoice(true);
+        });
+        nvTimer = setInterval(() => {
+          const now = Date.now();
+          if (now - nvStart > VOICE_MAX_MS ||
+              (!nvHeard && now - nvStart > VOICE_IDLE_MS) ||
+              (nvHeard && now - nvLast > VOICE_AFTER_SPEECH_MS)) {
+            stopNativeVoice();
+          }
+        }, 400);
+
+        showToast('Boliye... (band karne ke liye dobara touch karein)');
+        await SR.start({ language: lang, maxResults: 1, partialResults: true, popup: false });
+      } catch (e) {
+        stopNativeVoice(true);
+        showToast('Voice error: ' + (e && e.message ? e.message : e));
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden && nvListening) stopNativeVoice(true); });
+
     async function toggleVoiceInput(inputId, btnId) {
       markUserInteraction();
+      const nativeSR = getNativeSpeech();
+      if (nativeSR) return nativeVoiceToggle(nativeSR, inputId, btnId);
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
         return showToast('Voice typing is not supported in this browser/APK');
@@ -2106,16 +2213,23 @@ function renderRingtone(name, sr) {
       reader.readAsDataURL(file);
     }
 
+    function resetMoveAlarmStamp() {
+      // Agar aaj ka alarm time nikal chuka hai to abhi mat bajao; agle chune hue din par bajega.
+      const passed = settings.dailyMoveTime && settings.dailyMoveTime <= getCurrentHHMM();
+      settings.lastMorningMoveDate = passed ? getTodayDateStr() : '';
+    }
+
     function updateDailyMoveToggle(checked) {
       markUserInteraction();
       settings.dailyMoveEnabled = !!checked;
+      if (settings.dailyMoveEnabled) resetMoveAlarmStamp();
       saveSettings();
     }
 
     function updateDailyMoveTime(val) {
       markUserInteraction();
       settings.dailyMoveTime = val || '08:00';
-      settings.lastMorningMoveDate = '';
+      resetMoveAlarmStamp();
       saveSettings();
     }
 
