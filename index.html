@@ -430,16 +430,21 @@
       font-size: 11.5px;
     }
 
-    .task-num {
-      flex: 0 0 auto; min-width: 15px; height: 15px; padding: 0 3px; margin-top: 1px;
-      border-radius: 8px; font-size: 8.5px; font-weight: 600; line-height: 15px; text-align: center;
-      background: rgba(255,255,255,0.85); color: #111; border: 1px solid rgba(0,0,0,0.35);
+    .q-range {
+      display: none; position: absolute; top: 5px; left: 6px; z-index: 2; pointer-events: none;
+      padding: 1px 6px; border-radius: 8px; line-height: 1.3;
+      font-size: 9.5px; font-weight: 600; color: #111; background: rgba(255,255,255,0.7); border: 1px solid rgba(0,0,0,0.3);
     }
-    .quadrant-box.expanded .task-num { min-width: 19px; height: 19px; line-height: 19px; font-size: 10.5px; }
-    .move-num {
-      flex: 0 0 auto; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px;
-      font-size: 12px; font-weight: 600; line-height: 21px; text-align: center; color: #111;
-      border: 1.5px solid #111; margin-right: 8px; box-sizing: border-box;
+    .quadrant-box.expanded .q-range { top: 12px; left: 12px; font-size: 11.5px; padding: 2px 8px; }
+    .move-num-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+      max-height: 60px; overflow-y: auto; margin-bottom: 8px; padding: 2px;
+    }
+    .move-num-strip:empty { display: none; }
+    .move-chip {
+      min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 11px;
+      font-size: 11.5px; font-weight: 600; line-height: 19px; text-align: center; color: #111;
+      border: 1.5px solid #111;
     }
     .day-chips { display: flex; gap: 4px; flex-wrap: nowrap; }
     .day-chip {
@@ -764,6 +769,7 @@
   </div>
 
   <div class="modal-box" id="moveTasksModal">
+    <div class="move-num-strip" id="moveNumStrip"></div>
     <h3>Move Tasks Between Boxes</h3>
     <div class="move-list-container" id="moveTasksListContainer"></div>
     <div class="modal-btns">
@@ -813,7 +819,7 @@
         <div class="box-inner">
           <button class="close-zoom-btn" onclick="event.stopPropagation(); closeAllOverlays()">×</button>
           <div class="q-header">
-            <div class="q-title">Q1</div>
+            <div class="q-title"><span class="q-range" id="qr-q1"></span>Q1</div>
             <div class="q-subtitle">IMPORTANT<br>AND URGENT</div>
           </div>
           <div class="task-list" id="list-q1"></div>
@@ -835,7 +841,7 @@
         <div class="box-inner">
           <button class="close-zoom-btn" onclick="event.stopPropagation(); closeAllOverlays()">×</button>
           <div class="q-header">
-            <div class="q-title">Q2</div>
+            <div class="q-title"><span class="q-range" id="qr-q2"></span>Q2</div>
             <div class="q-subtitle">IMPORTANT<br>BUT NOT URGENT</div>
           </div>
           <div class="task-list" id="list-q2"></div>
@@ -857,7 +863,7 @@
         <div class="box-inner">
           <button class="close-zoom-btn" onclick="event.stopPropagation(); closeAllOverlays()">×</button>
           <div class="q-header">
-            <div class="q-title">Q3</div>
+            <div class="q-title"><span class="q-range" id="qr-q3"></span>Q3</div>
             <div class="q-subtitle">NOT IMPORTANT<br>BUT URGENT</div>
           </div>
           <div class="task-list" id="list-q3"></div>
@@ -879,7 +885,7 @@
         <div class="box-inner">
           <button class="close-zoom-btn" onclick="event.stopPropagation(); closeAllOverlays()">×</button>
           <div class="q-header">
-            <div class="q-title">Q4</div>
+            <div class="q-title"><span class="q-range" id="qr-q4"></span>Q4</div>
             <div class="q-subtitle">NOT IMPORTANT<br>AND NOT URGENT</div>
           </div>
           <div class="task-list" id="list-q4"></div>
@@ -1867,9 +1873,16 @@ function renderRingtone(name, sr) {
       renderMoveTasksList('moveTasksListContainer');
     }
 
+    function renderMoveNumStrip(list) {
+      const strip = document.getElementById('moveNumStrip');
+      if (!strip) return;
+      strip.innerHTML = list.map((t, i) => `<span class="move-chip" style="background: var(--${t.box}-bg);">${i + 1}</span>`).join('');
+    }
+
     function renderMoveTasksList(containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
+      if (containerId === 'moveTasksListContainer') renderMoveNumStrip(tasks);
       if (!tasks.length) {
         container.innerHTML = '<div style="font-size:11px; opacity:0.7; text-align:center; padding:12px;">No tasks available.</div>';
         return;
@@ -1878,11 +1891,10 @@ function renderRingtone(name, sr) {
         ? [...tasks].sort((a, b) => (a.id === activeAlarmTaskId ? -1 : b.id === activeAlarmTaskId ? 1 : 0))
         : tasks;
 
-      container.innerHTML = orderedTasks.map((t, idx) => {
+      container.innerHTML = orderedTasks.map(t => {
         const isRinging = activeAlarmTaskId && t.id === activeAlarmTaskId;
         return `
           <div class="move-task-row row-bg-${t.box} ${isRinging ? 'ringing-highlight' : ''}">
-            <span class="move-num" style="background: var(--${t.box}-bg);">${idx + 1}</span>
             <div class="move-task-info">
               <div class="move-task-title">${escapeHtml(t.text)}${isRinging ? '<span class="ringing-badge-inline">⏰ ALARM</span>' : ''}</div>
               <span class="move-task-heading-tag">${QUADRANT_LABELS[t.box]}${t.alarmTime ? ' • ' + formatTime12Hour(t.alarmTime) : ''}</span>
@@ -1926,15 +1938,22 @@ function renderRingtone(name, sr) {
       ['q1', 'q2', 'q3', 'q4'].forEach(box => {
         const listEl = document.getElementById(`list-${box}`);
         const boxTasks = tasks.filter(t => t.box === box);
-        const showNums = boxTasks.length >= 4;
-        listEl.innerHTML = boxTasks.map((t, taskIdx) => {
-          const numHtml = showNums ? `<span class="task-num">${taskIdx + 1}</span>` : '';
+        const rangeEl = document.getElementById(`qr-${box}`);
+        if (rangeEl) {
+          if (boxTasks.length >= 4) {
+            rangeEl.textContent = `1-${boxTasks.length}`;
+            rangeEl.style.display = 'inline-block';
+          } else {
+            rangeEl.textContent = '';
+            rangeEl.style.display = 'none';
+          }
+        }
+        const itemHtmls = boxTasks.map((t) => {
           const displayDate = t.createdDate || getTodayDateStr();
           const formattedTime = t.alarmTime ? formatTime12Hour(t.alarmTime) : '';
           if (editingTaskId === t.id) {
             return `
               <div class="task-item" onclick="event.stopPropagation()">
-                ${numHtml}
                 <div class="edit-form">
                   <input type="text" id="editText-${t.id}" value="${escapeAttr(t.text)}">
                   <div class="edit-row">
@@ -1958,7 +1977,6 @@ function renderRingtone(name, sr) {
           }
           return `
             <div class="task-item" onclick="event.stopPropagation()">
-              ${numHtml}
               <input type="checkbox" class="round-check" ${t.completed ? 'checked' : ''} onchange="toggleComplete('${t.id}')">
               <div class="task-details">
                 <div class="task-text ${t.completed ? 'completed' : ''}">${escapeHtml(t.text)}</div>
@@ -1974,7 +1992,8 @@ function renderRingtone(name, sr) {
               </div>
             </div>
           `;
-        }).join('');
+        });
+        listEl.innerHTML = itemHtmls.join('');
       });
 
       if (document.getElementById('leftDrawer').classList.contains('active')) {
