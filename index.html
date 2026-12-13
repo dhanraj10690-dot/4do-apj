@@ -446,6 +446,65 @@
       font-size: 11.5px; font-weight: 600; line-height: 19px; text-align: center; color: #111;
       border: 1.5px solid #111;
     }
+
+    /* ---- Alarm label with time beside it ---- */
+    .alarm-pick { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; white-space: nowrap;
+      padding: 4px 7px; border-radius: 8px; font-size: 9.5px; font-weight: 700; cursor: pointer;
+      background: var(--select-bg); color: var(--text-main); }
+    .alarm-pick b { font-weight: 800; margin-left: 3px; }
+    .alarm-pick.set { outline: 1.5px solid #2e7d32; }
+    .zoom-add-bar .alarm-pick { background: #f0efe6; color: #111; font-size: 10px; }
+    .alarm-pick-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; font-size: 16px; cursor: pointer; }
+
+    /* ---- Swipe ---- */
+    .task-swipe { position: relative; border-radius: 7px; touch-action: pan-y; }
+    .task-swipe > .task-item { position: relative; z-index: 1; transition: transform 0.18s ease; touch-action: pan-y; }
+    .task-swipe.dragging > .task-item { transition: none; }
+    .swipe-bg { position: absolute; top: 0; bottom: 0; display: none; align-items: center; z-index: 0; border-radius: 7px; font-size: 11px; font-weight: 800; color: #fff; }
+    .swipe-bg-done { left: 0; right: 0; background: #2e7d32; padding-left: 10px; }
+    .swipe-bg-actions { right: 0; width: 88px; background: transparent; overflow: hidden; }
+    .task-swipe.show-done .swipe-bg-done { display: flex; }
+    .task-swipe.show-actions .swipe-bg-actions { display: flex; }
+    .swipe-bg-actions button { flex: 1; height: 100%; border: none; color: #fff; font-size: 10.5px; font-weight: 800; cursor: pointer; padding: 0 2px; }
+    .swipe-del { background: #c62828; border-radius: 7px 0 0 7px; }
+    .swipe-next { background: #ef6c00; border-radius: 0 7px 7px 0; }
+
+    /* ---- Header Focus button ---- */
+    .header-focus-btn { border: 1.5px solid var(--border-main); background: var(--pill-bg); color: var(--text-main);
+      border-radius: 14px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .header-focus-btn.on { background: #111; color: #fff; }
+
+    /* ---- Focus view ---- */
+    .focus-view { display: none; position: fixed; inset: 0; z-index: 1800; flex-direction: column; gap: 12px;
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px 20px; background: var(--q1-bg); color: #111; overflow-y: auto; }
+    .focus-view.active { display: flex; }
+    .focus-head { display: flex; align-items: center; justify-content: space-between; font-size: 20px; font-weight: 800; }
+    .focus-head button { border: 2px solid #111; background: #fff; color: #111; border-radius: 12px; padding: 6px 12px; font-weight: 800; cursor: pointer; }
+    .focus-sub { font-size: 13px; font-weight: 700; opacity: 0.8; }
+    .focus-list { display: flex; flex-direction: column; gap: 12px; }
+    .focus-card { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.85); border: 2.5px solid #111; border-radius: 16px; padding: 16px 14px; }
+    .focus-num { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: #111; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .focus-body { flex: 1; min-width: 0; }
+    .focus-text { font-size: 20px; font-weight: 800; line-height: 1.25; word-break: break-word; }
+    .focus-meta { font-size: 12px; font-weight: 700; margin-top: 4px; opacity: 0.75; }
+    .focus-done { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid #111; background: #fff; font-size: 22px; font-weight: 800; cursor: pointer; }
+    .focus-empty { text-align: center; font-size: 18px; font-weight: 800; padding: 40px 10px; }
+
+    /* ---- Banner ---- */
+    .smart-banner { display: none; position: relative; margin: 6px 10px 0; padding: 9px 34px 9px 12px; border-radius: 12px;
+      border: 2px solid var(--border-main); background: var(--modal-bg); color: var(--text-main); font-size: 12px; font-weight: 700; }
+    .smart-banner.active { display: block; }
+    .sb-title { font-weight: 800; }
+    .sb-sub { margin-top: 3px; font-size: 11px; opacity: 0.85; }
+    .sb-chips { display: flex; gap: 6px; margin-top: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .sb-chips button { flex: 0 0 auto; border: 1.5px solid var(--border-main); background: var(--pill-bg); color: var(--text-main); border-radius: 12px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .sb-close { position: absolute; top: 6px; right: 8px; border: none; background: transparent; color: var(--text-main); font-size: 15px; font-weight: 800; cursor: pointer; }
+
+    /* ---- Do Now button + modals ---- */
+    .do-now-btn { width: 36px; height: 36px; border-radius: 11px; background: #ffd54f; color: #111; border: 1.5px solid var(--border-main);
+      font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .zoom-add-bar .do-now-btn { width: 38px; height: 38px; border-radius: 12px; }
+    .do-now-timer { font-size: 54px; font-weight: 800; margin: 6px 0; font-variant-numeric: tabular-nums; }
     .day-chips { display: flex; gap: 4px; flex-wrap: nowrap; }
     .day-chip {
       flex: 1; min-width: 0; padding: 6px 0; border-radius: 8px; border: 1.5px solid var(--border-main);
@@ -628,13 +687,50 @@
     <button class="header-icon" onclick="toggleLeftDrawer()" title="Open Filters Drawer">☰</button>
     <span class="app-title">4.Do</span>
     <div class="header-actions">
+      <button class="header-focus-btn" id="focusBtn" onclick="toggleFocusMode()" title="Focus: Q1 ke top 3 kaam">🎯 Focus</button>
       <button class="header-icon" onclick="openSettings()" title="Settings & Move Tasks">⚙️</button>
       <button class="header-icon" onclick="toggleTheme()" id="themeToggleBtn" title="Switch Day / Night Theme">🌙</button>
     </div>
   </div>
 
-  <div class="backdrop" id="backdrop" onclick="closeAllOverlays()"></div>
+  <div class="smart-banner" id="smartBanner"></div>
+
+  <div class="backdrop" id="backdrop" onclick="onBackdropClick()"></div>
   <div class="picker-backdrop" id="pickerBackdrop" onclick="closePickerModal()"></div>
+
+  <div class="focus-view" id="focusView">
+    <div class="focus-head"><span>🎯 Today's Top 3</span><button onclick="toggleFocusMode(false)">✕ Exit</button></div>
+    <div class="focus-sub" id="focusSub"></div>
+    <div class="focus-list" id="focusList"></div>
+  </div>
+
+  <div class="modal-box" id="q1LimitModal">
+    <h3>Q1 full hai (5/5)</h3>
+    <p style="font-size:12.5px; font-weight:700;">Pehle kaunsa task Q2 me bhejein ya complete karein?</p>
+    <div class="move-list-container" id="q1LimitList" style="max-height: 250px;"></div>
+    <div class="modal-btns"><button class="btn-snooze-action" onclick="cancelQ1Limit()">Cancel</button></div>
+  </div>
+
+  <div class="modal-box" id="q4ReviewModal">
+    <h3>🧹 Q4 ka purana task</h3>
+    <p id="q4ReviewText" style="font-size:15px; font-weight:800; margin-bottom:4px;"></p>
+    <p id="q4ReviewMeta" style="font-size:12px; font-weight:700; opacity:0.85;"></p>
+    <div class="modal-btns">
+      <button class="btn-stop" onclick="q4Review('delete')">🗑 Delete</button>
+      <button class="btn-snooze-action" onclick="q4Review('keep')">Rehne do (7 din)</button>
+    </div>
+    <div style="margin-top:10px; font-size:11px; font-weight:700; text-decoration:underline; cursor:pointer;" onclick="q4Review('later')">Baad me poochna</div>
+  </div>
+
+  <div class="modal-box" id="doNowModal">
+    <h3>⚡ Do Now: 2 minute</h3>
+    <p id="doNowTask" style="font-size:15px; font-weight:800;"></p>
+    <div class="do-now-timer" id="doNowTimer">2:00</div>
+    <div class="modal-btns">
+      <button class="btn-snooze-action" onclick="cancelDoNow()">Cancel</button>
+      <button class="btn-stop" style="background:#2e7d32;" onclick="finishDoNow(false)">✔ Ho Gaya</button>
+    </div>
+  </div>
 
   <div class="modal-box" id="settingsModal">
     <h3>Settings & Ringtones</h3>
@@ -655,6 +751,26 @@
     <div class="setting-row-inline">
       <label for="voiceSpeakToggle">Speak Task Name on Alarm:</label>
       <input type="checkbox" id="voiceSpeakToggle" class="switch-toggle" checked onchange="updateVoiceSpeakSetting(this.checked)">
+    </div>
+
+    <div class="setting-section">
+      <div class="setting-section-title">Smart Rules</div>
+      <div class="setting-row-inline">
+        <label for="rule-q1LimitEnabled">Q1 Limit (max 5 task):</label>
+        <input type="checkbox" id="rule-q1LimitEnabled" class="switch-toggle" checked onchange="updateSmartRule('q1LimitEnabled', this.checked)">
+      </div>
+      <div class="setting-row-inline">
+        <label for="rule-q4ReviewEnabled">Q4 7-Day Review:</label>
+        <input type="checkbox" id="rule-q4ReviewEnabled" class="switch-toggle" checked onchange="updateSmartRule('q4ReviewEnabled', this.checked)">
+      </div>
+      <div class="setting-row-inline">
+        <label for="rule-morningPlanEnabled">Morning Plan (Q2 to Q1):</label>
+        <input type="checkbox" id="rule-morningPlanEnabled" class="switch-toggle" checked onchange="updateSmartRule('morningPlanEnabled', this.checked)">
+      </div>
+      <div class="setting-row-inline">
+        <label for="rule-nightReviewEnabled">Night Review (9 PM):</label>
+        <input type="checkbox" id="rule-nightReviewEnabled" class="switch-toggle" checked onchange="updateSmartRule('nightReviewEnabled', this.checked)">
+      </div>
     </div>
 
     <div class="setting-section">
@@ -825,11 +941,12 @@
           <div class="zoom-add-bar" onclick="event.stopPropagation()">
             <div class="zoom-input-pill">
               <input type="text" id="zoomInput-q1" placeholder="Add to Q1..." onkeypress="if(event.key==='Enter') addZoomTask('q1')">
-              <input type="time" id="zoomTime-q1" class="zoom-time-input" title="Set Alarm Time">
+              <label class="alarm-pick"><span class="alarm-pick-txt">Alarm</span><input type="time" id="zoomTime-q1" class="alarm-pick-input" title="Alarm Time" onchange="refreshAlarmPicks()" oninput="refreshAlarmPicks()"></label>
               <button type="button" class="gemini-mic-btn" id="micBtn-zoom-q1" onclick="toggleVoiceInput('zoomInput-q1', 'micBtn-zoom-q1')" title="Speak Task" aria-label="Voice Input">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
               </button>
             </div>
+            <button class="do-now-btn" onclick="doNowZoom('q1')" title="2-minute rule: abhi karo">⚡</button>
             <button class="zoom-plus-btn" onclick="addZoomTask('q1')">+</button>
           </div>
         </div>
@@ -847,11 +964,12 @@
           <div class="zoom-add-bar" onclick="event.stopPropagation()">
             <div class="zoom-input-pill">
               <input type="text" id="zoomInput-q2" placeholder="Add to Q2..." onkeypress="if(event.key==='Enter') addZoomTask('q2')">
-              <input type="time" id="zoomTime-q2" class="zoom-time-input" title="Set Alarm Time">
+              <label class="alarm-pick"><span class="alarm-pick-txt">Alarm</span><input type="time" id="zoomTime-q2" class="alarm-pick-input" title="Alarm Time" onchange="refreshAlarmPicks()" oninput="refreshAlarmPicks()"></label>
               <button type="button" class="gemini-mic-btn" id="micBtn-zoom-q2" onclick="toggleVoiceInput('zoomInput-q2', 'micBtn-zoom-q2')" title="Speak Task" aria-label="Voice Input">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
               </button>
             </div>
+            <button class="do-now-btn" onclick="doNowZoom('q2')" title="2-minute rule: abhi karo">⚡</button>
             <button class="zoom-plus-btn" onclick="addZoomTask('q2')">+</button>
           </div>
         </div>
@@ -869,11 +987,12 @@
           <div class="zoom-add-bar" onclick="event.stopPropagation()">
             <div class="zoom-input-pill">
               <input type="text" id="zoomInput-q3" placeholder="Add to Q3..." onkeypress="if(event.key==='Enter') addZoomTask('q3')">
-              <input type="time" id="zoomTime-q3" class="zoom-time-input" title="Set Alarm Time">
+              <label class="alarm-pick"><span class="alarm-pick-txt">Alarm</span><input type="time" id="zoomTime-q3" class="alarm-pick-input" title="Alarm Time" onchange="refreshAlarmPicks()" oninput="refreshAlarmPicks()"></label>
               <button type="button" class="gemini-mic-btn" id="micBtn-zoom-q3" onclick="toggleVoiceInput('zoomInput-q3', 'micBtn-zoom-q3')" title="Speak Task" aria-label="Voice Input">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
               </button>
             </div>
+            <button class="do-now-btn" onclick="doNowZoom('q3')" title="2-minute rule: abhi karo">⚡</button>
             <button class="zoom-plus-btn" onclick="addZoomTask('q3')">+</button>
           </div>
         </div>
@@ -891,11 +1010,12 @@
           <div class="zoom-add-bar" onclick="event.stopPropagation()">
             <div class="zoom-input-pill">
               <input type="text" id="zoomInput-q4" placeholder="Add to Q4..." onkeypress="if(event.key==='Enter') addZoomTask('q4')">
-              <input type="time" id="zoomTime-q4" class="zoom-time-input" title="Set Alarm Time">
+              <label class="alarm-pick"><span class="alarm-pick-txt">Alarm</span><input type="time" id="zoomTime-q4" class="alarm-pick-input" title="Alarm Time" onchange="refreshAlarmPicks()" oninput="refreshAlarmPicks()"></label>
               <button type="button" class="gemini-mic-btn" id="micBtn-zoom-q4" onclick="toggleVoiceInput('zoomInput-q4', 'micBtn-zoom-q4')" title="Speak Task" aria-label="Voice Input">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
               </button>
             </div>
+            <button class="do-now-btn" onclick="doNowZoom('q4')" title="2-minute rule: abhi karo">⚡</button>
             <button class="zoom-plus-btn" onclick="addZoomTask('q4')">+</button>
           </div>
         </div>
@@ -916,11 +1036,12 @@
         <option value="q4">Q4</option>
       </select>
       <input type="text" id="quickTaskInput" placeholder="Quick task..." onkeypress="if(event.key==='Enter') addQuickTask()">
-      <input type="time" id="quickTimeInput" class="quick-time-input" title="Task Time">
+      <label class="alarm-pick"><span class="alarm-pick-txt">Alarm</span><input type="time" id="quickTimeInput" class="alarm-pick-input" title="Alarm Time" onchange="refreshAlarmPicks()" oninput="refreshAlarmPicks()"></label>
       <button type="button" class="gemini-mic-btn" id="micBtn-quick" onclick="toggleVoiceInput('quickTaskInput', 'micBtn-quick')" title="Speak Task" aria-label="Voice Input">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
       </button>
     </div>
+    <button class="do-now-btn" onclick="doNowQuick()" title="2-minute rule: abhi karo">⚡</button>
     <button class="fab-plus" onclick="addQuickTask()" title="Add Task">+</button>
   </div>
 
@@ -1195,6 +1316,16 @@ function renderRingtone(name, sr) {
         });
         nativeChannelReady = id;
       } catch (e) {}
+      try {
+        await LN.createChannel({
+          id: GENTLE_CHANNEL,
+          name: 'Reminders (gentle)',
+          description: 'Night review reminder',
+          importance: 3,
+          visibility: 1,
+          vibration: false
+        });
+      } catch (e) {}
     }
     const MOVE_NOTIF_ID = 900001;
     let nativeSyncTimer = null;
@@ -1270,6 +1401,26 @@ function renderRingtone(name, sr) {
           }
         }
 
+        if (ruleOn('nightReviewEnabled')) {
+          const nowD = new Date();
+          const doneToday = tasks.filter(t => t.completed && t.completedAt === getTodayDateStr()).length;
+          const leftNow = tasks.filter(t => !t.completed).length;
+          for (let i = 0; i < 7; i++) {
+            const at = new Date(nowD.getFullYear(), nowD.getMonth(), nowD.getDate() + i, 21, 0, 0, 0);
+            if (at.getTime() <= nowD.getTime() + 2000) continue;
+            list.push({
+              id: NIGHT_NOTIF_BASE + i,
+              title: '🌙 Night Review',
+              body: i === 0
+                ? `Aaj ${doneToday} task complete hue, ${leftNow} baaki hain. Ek nazar daal lein.`
+                : 'Aaj ke tasks ka review karein: kitne complete hue?',
+              channelId: GENTLE_CHANNEL,
+              extra: { route: 'night-review' },
+              schedule: { at: at, allowWhileIdle: true }
+            });
+          }
+        }
+
         if (list.length) {
           await LN.schedule({ notifications: list });
         }
@@ -1280,6 +1431,11 @@ function renderRingtone(name, sr) {
 
     function handleNativeNotificationTap(notification) {
       const extra = (notification && notification.extra) || {};
+      if (extra.route === 'night-review') {
+        clearNativeNotifications();
+        showNightReview();
+        return;
+      }
       if (extra.route === 'move-tasks') {
         settings.lastMorningMoveDate = getTodayDateStr();
         saveSettings();
@@ -1728,7 +1884,7 @@ function renderRingtone(name, sr) {
       if (input) setTimeout(() => input.focus(), 140);
     }
 
-    function createTask(text, box, alarmTime = '') {
+    function createTask(text, box, alarmTime = '', opts = {}) {
       markUserInteraction();
       const cleanText = (text || '').trim();
       if (!cleanText) {
@@ -1737,7 +1893,15 @@ function renderRingtone(name, sr) {
       }
       const validBox = ['q1', 'q2', 'q3', 'q4'].includes(box) ? box : 'q1';
       const cleanTime = (alarmTime || '').trim();
-      tasks.unshift({
+      if (validBox === 'q1' && q1IsFull()) {
+        openQ1Limit({ type: 'add', text: cleanText, box: validBox, alarmTime: cleanTime, opts });
+        return false;
+      }
+      return finishCreateTask(cleanText, validBox, cleanTime, opts);
+    }
+
+    function finishCreateTask(cleanText, validBox, cleanTime, opts) {
+      const task = {
         id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         text: cleanText,
         box: validBox,
@@ -1745,7 +1909,9 @@ function renderRingtone(name, sr) {
         alarmTime: cleanTime,
         createdDate: getTodayDateStr(),
         lastTriggeredStamp: ''
-      });
+      };
+      if (validBox === 'q4') task.q4Since = getTodayDateStr();
+      tasks.unshift(task);
       saveTasks();
       renderAll();
       armBackgroundKeepAlive();
@@ -1754,6 +1920,7 @@ function renderRingtone(name, sr) {
       } else {
         showToast(`Added to ${validBox.toUpperCase()}`);
       }
+      if (opts && typeof opts.onDone === 'function') opts.onDone(task);
       return true;
     }
 
@@ -1761,19 +1928,17 @@ function renderRingtone(name, sr) {
       const box = document.getElementById('quickBoxSelect').value;
       const input = document.getElementById('quickTaskInput');
       const timeInput = document.getElementById('quickTimeInput');
-      if (createTask(input.value, box, timeInput ? timeInput.value : '')) {
-        input.value = '';
-        if (timeInput) timeInput.value = '';
-      }
+      createTask(input.value, box, timeInput ? timeInput.value : '', {
+        onDone: () => { input.value = ''; if (timeInput) timeInput.value = ''; refreshAlarmPicks(); }
+      });
     }
 
     function addZoomTask(box) {
       const input = document.getElementById(`zoomInput-${box}`);
       const timeInput = document.getElementById(`zoomTime-${box}`);
-      if (createTask(input.value, box, timeInput ? timeInput.value : '')) {
-        input.value = '';
-        if (timeInput) timeInput.value = '';
-      }
+      createTask(input.value, box, timeInput ? timeInput.value : '', {
+        onDone: () => { input.value = ''; if (timeInput) timeInput.value = ''; refreshAlarmPicks(); }
+      });
     }
 
     function toggleComplete(id) {
@@ -1781,6 +1946,7 @@ function renderRingtone(name, sr) {
       const t = tasks.find(item => item.id === id);
       if (!t) return;
       t.completed = !t.completed;
+      if (t.completed) t.completedAt = getTodayDateStr(); else delete t.completedAt;
       if (t.completed && editingTaskId === id) editingTaskId = null;
       saveTasks();
       renderAll();
@@ -1829,10 +1995,14 @@ function renderRingtone(name, sr) {
       const boxEl = document.getElementById(`editBox-${id}`);
       const newText = (textEl ? textEl.value : '').trim();
       if (!newText) return showToast('Task text cannot be empty');
+      const newBox = boxEl ? boxEl.value : t.box;
+      if (newBox === 'q1' && t.box !== 'q1' && q1IsFull()) {
+        return showToast('Q1 mein 5 task ho chuke hain. Pehle ek ko Q2 mein bhejein ya complete karein.');
+      }
       t.text = newText;
       if (dateEl && dateEl.value) t.createdDate = dateEl.value;
       t.alarmTime = timeEl ? timeEl.value : '';
-      t.box = boxEl ? boxEl.value : t.box;
+      if (newBox !== t.box) { t.box = newBox; stampQ4(t); }
       t.lastTriggeredStamp = '';
       editingTaskId = null;
       saveTasks();
@@ -1854,11 +2024,7 @@ function renderRingtone(name, sr) {
       markUserInteraction();
       if (pickerTargetTaskId) {
         const t = tasks.find(item => item.id === pickerTargetTaskId);
-        if (t) {
-          t.box = targetBox;
-          saveTasks();
-          renderAll();
-        }
+        if (t) moveTaskToBox(t.id, targetBox);
       }
       closePickerModal();
       if (document.getElementById('moveTasksModal').classList.contains('active')) {
@@ -1980,6 +2146,12 @@ function renderRingtone(name, sr) {
             `;
           }
           return `
+            <div class="task-swipe" data-id="${t.id}">
+            <div class="swipe-bg swipe-bg-done">${t.completed ? '↺ Undo' : '✔ Done'}</div>
+            <div class="swipe-bg swipe-bg-actions">
+              <button class="swipe-del" onclick="swipeDelete('${t.id}')">🗑 Delete</button>
+              <button class="swipe-next" onclick="swipeNext('${t.id}')">➜ Q${nextBoxOf(t.box).slice(1)}</button>
+            </div>
             <div class="task-item" onclick="event.stopPropagation()">
               <input type="checkbox" class="round-check" ${t.completed ? 'checked' : ''} onchange="toggleComplete('${t.id}')">
               <div class="task-details">
@@ -1995,6 +2167,7 @@ function renderRingtone(name, sr) {
                 <button title="Delete" onclick="deleteTask('${t.id}')">×</button>
               </div>
             </div>
+            </div>
           `;
         });
         listEl.innerHTML = itemHtmls.join('');
@@ -2003,6 +2176,8 @@ function renderRingtone(name, sr) {
       if (document.getElementById('leftDrawer').classList.contains('active')) {
         renderDrawerTasksList();
       }
+      renderFocus();
+      refreshAlarmPicks();
     }
 
     function escapeHtml(str) {
@@ -2503,6 +2678,397 @@ function renderRingtone(name, sr) {
       }
     }
 
+    /* ============ Smart features: Q1 limit, Q4 review, Do Now, Focus, swipe, banners ============ */
+    const Q1_LIMIT = 5;
+    const GENTLE_CHANNEL = 'fourdo_gentle_v1';
+    const NIGHT_NOTIF_BASE = 900100;
+    const SWIPE_OPEN = 88;
+    let q1Pending = null;
+    let q4CurrentId = null;
+    let doNow = null;
+    let focusOn = false;
+
+    function byId(id) { return document.getElementById(id); }
+    function ruleOn(key) { return settings[key] !== false; }
+    function activeQ1Tasks() { return tasks.filter(t => t.box === 'q1' && !t.completed); }
+    function q1IsFull() { return ruleOn('q1LimitEnabled') && activeQ1Tasks().length >= Q1_LIMIT; }
+    function stampQ4(t) { if (t.box === 'q4') t.q4Since = getTodayDateStr(); else delete t.q4Since; }
+
+    function daysBetweenISO(a, b) {
+      const pa = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a || '');
+      const pb = /^(\d{4})-(\d{2})-(\d{2})$/.exec(b || '');
+      if (!pa || !pb) return 0;
+      return Math.round((Date.UTC(+pb[1], +pb[2] - 1, +pb[3]) - Date.UTC(+pa[1], +pa[2] - 1, +pa[3])) / 86400000);
+    }
+
+    const BLOCKING_MODALS = ['alarmModal', 'morningMovePromptModal', 'q1LimitModal', 'q4ReviewModal', 'doNowModal'];
+    function modalOpen(ids) { return ids.some(id => { const e = byId(id); return e && e.classList.contains('active'); }); }
+    function blockedNow() { return !!activeAlarmTaskId || modalOpen(BLOCKING_MODALS); }
+
+    function anyOverlayOpen() {
+      return modalOpen(['settingsModal', 'moveTasksModal', 'leftDrawer'].concat(BLOCKING_MODALS)) ||
+        document.querySelectorAll('.quadrant-box.expanded').length > 0;
+    }
+    function hideBackdropIfIdle() { if (!anyOverlayOpen()) byId('backdrop').classList.remove('active'); }
+
+    // Alarm ya koi zaruri popup khula ho to background touch par kuch nahi hona chahiye
+    function onBackdropClick() {
+      if (modalOpen(BLOCKING_MODALS)) return;
+      closeAllOverlays();
+    }
+
+    function refreshMoveLists() {
+      if (byId('moveTasksModal').classList.contains('active')) renderMoveTasksList('moveTasksListContainer');
+      if (byId('alarmModal').classList.contains('active')) renderMoveTasksList('alarmMoveListContainer');
+    }
+
+    function refreshAlarmPicks() {
+      document.querySelectorAll('.alarm-pick').forEach(label => {
+        const inp = label.querySelector('input');
+        const txt = label.querySelector('.alarm-pick-txt');
+        if (!inp || !txt) return;
+        const v = inp.value;
+        txt.innerHTML = v ? `Alarm <b>${escapeHtml(formatTime12Hour(v))}</b>` : 'Alarm';
+        label.classList.toggle('set', !!v);
+      });
+    }
+
+    /* ---------- move with Q1 limit ---------- */
+    function moveTaskToBox(id, target) {
+      const t = tasks.find(x => x.id === id);
+      if (!t || t.box === target) return;
+      if (target === 'q1' && q1IsFull()) { openQ1Limit({ type: 'move', id, target }); return; }
+      t.box = target;
+      stampQ4(t);
+      saveTasks();
+      renderAll();
+      refreshMoveLists();
+    }
+
+    /* ---------- Q1 limit popup ---------- */
+    function openQ1Limit(pending) {
+      q1Pending = pending;
+      const list = activeQ1Tasks();
+      byId('q1LimitList').innerHTML = list.map(t => `
+        <div class="move-task-row row-bg-q1">
+          <div class="move-task-info"><div class="move-task-title">${escapeHtml(t.text)}</div></div>
+          <div style="display:flex; gap:5px;">
+            <button class="custom-dropdown-btn" onclick="q1LimitAction('${t.id}', 'q2')">➜ Q2</button>
+            <button class="custom-dropdown-btn" onclick="q1LimitAction('${t.id}', 'done')">✔ Done</button>
+          </div>
+        </div>`).join('');
+      byId('q1LimitModal').classList.add('active');
+      byId('backdrop').classList.add('active');
+    }
+
+    function closeQ1Limit() {
+      byId('q1LimitModal').classList.remove('active');
+      hideBackdropIfIdle();
+    }
+
+    function cancelQ1Limit() {
+      q1Pending = null;
+      closeQ1Limit();
+    }
+
+    function q1LimitAction(id, action) {
+      const t = tasks.find(x => x.id === id);
+      if (t) {
+        if (action === 'q2') { t.box = 'q2'; stampQ4(t); }
+        else { t.completed = true; t.completedAt = getTodayDateStr(); }
+        saveTasks();
+        renderAll();
+      }
+      const p = q1Pending;
+      q1Pending = null;
+      closeQ1Limit();
+      if (p) {
+        if (p.type === 'add') {
+          finishCreateTask(p.text, p.box, p.alarmTime, p.opts);
+        } else if (p.type === 'move') {
+          const m = tasks.find(x => x.id === p.id);
+          if (m) { m.box = p.target; stampQ4(m); saveTasks(); renderAll(); }
+        }
+      }
+      refreshMoveLists();
+    }
+
+    /* ---------- Q4: 7 din se pade task ---------- */
+    function checkQ4Stale() {
+      if (!ruleOn('q4ReviewEnabled') || blockedNow()) return;
+      const today = getTodayDateStr();
+      if (settings.q4SnoozeDate === today) return;
+      const stale = tasks.find(t => t.box === 'q4' && !t.completed && daysBetweenISO(t.q4Since || t.createdDate, today) >= 7);
+      if (!stale) return;
+      q4CurrentId = stale.id;
+      byId('q4ReviewText').textContent = stale.text;
+      byId('q4ReviewMeta').textContent = `Ye task Q4 mein ${daysBetweenISO(stale.q4Since || stale.createdDate, today)} din se pada hai. Rehne dein ya delete karein?`;
+      byId('q4ReviewModal').classList.add('active');
+      byId('backdrop').classList.add('active');
+    }
+
+    function q4Review(action) {
+      const id = q4CurrentId;
+      q4CurrentId = null;
+      byId('q4ReviewModal').classList.remove('active');
+      const t = tasks.find(x => x.id === id);
+      if (t && action === 'delete') { tasks = tasks.filter(x => x.id !== id); showToast('Task delete ho gaya'); }
+      if (t && action === 'keep') { t.q4Since = getTodayDateStr(); showToast('Theek hai, 7 din aur'); }
+      if (action === 'later') { settings.q4SnoozeDate = getTodayDateStr(); saveSettings(); }
+      saveTasks();
+      renderAll();
+      hideBackdropIfIdle();
+      if (action !== 'later') setTimeout(checkQ4Stale, 250);
+    }
+
+    /* ---------- 2-minute rule: Do Now ---------- */
+    function doNowQuick() {
+      const input = byId('quickTaskInput');
+      if (!input || !(input.value || '').trim()) return showToast('Pehle task likhein, phir ⚡ dabayein');
+      createTask(input.value, byId('quickBoxSelect').value, '', {
+        onDone: task => { input.value = ''; startDoNow(task.id); }
+      });
+    }
+
+    function doNowZoom(box) {
+      const input = byId(`zoomInput-${box}`);
+      if (!input || !(input.value || '').trim()) return showToast('Pehle task likhein, phir ⚡ dabayein');
+      createTask(input.value, box, '', {
+        onDone: task => { input.value = ''; startDoNow(task.id); }
+      });
+    }
+
+    function stopDoNowTimer() { if (doNow && doNow.timer) clearInterval(doNow.timer); }
+
+    function startDoNow(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      stopDoNowTimer();
+      doNow = { id, end: Date.now() + 120000, timer: null };
+      byId('doNowTask').textContent = t.text;
+      byId('doNowModal').classList.add('active');
+      byId('backdrop').classList.add('active');
+      tickDoNow();
+      doNow.timer = setInterval(tickDoNow, 250);
+    }
+
+    function tickDoNow() {
+      if (!doNow) return;
+      const ms = doNow.end - Date.now();
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      byId('doNowTimer').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      if (ms <= 0) finishDoNow(true);
+    }
+
+    function finishDoNow(auto) {
+      if (!doNow) return;
+      const id = doNow.id;
+      stopDoNowTimer();
+      doNow = null;
+      byId('doNowModal').classList.remove('active');
+      hideBackdropIfIdle();
+      const t = tasks.find(x => x.id === id);
+      if (t && !t.completed) { t.completed = true; t.completedAt = getTodayDateStr(); saveTasks(); renderAll(); }
+      if (auto) {
+        try { const a = new Audio(getWavForRingtone('soft_digital', 80)); a.play().catch(() => {}); } catch (e) {}
+        try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+        showToast('⚡ 2 minute poore! Task complete ✔');
+      } else {
+        showToast('⚡ Shabash! Task complete ✔');
+      }
+    }
+
+    function cancelDoNow() {
+      if (!doNow) return;
+      stopDoNowTimer();
+      doNow = null;
+      byId('doNowModal').classList.remove('active');
+      hideBackdropIfIdle();
+      showToast('Timer band. Task rakha hai.');
+    }
+
+    /* ---------- Focus: Today's Top 3 (Q1) ---------- */
+    function toggleFocusMode(force) {
+      focusOn = typeof force === 'boolean' ? force : !focusOn;
+      byId('focusView').classList.toggle('active', focusOn);
+      byId('focusBtn').classList.toggle('on', focusOn);
+      if (focusOn) { closeAllOverlays(true); renderFocus(); }
+    }
+
+    function renderFocus() {
+      if (!focusOn) return;
+      const q1 = activeQ1Tasks();
+      const top = q1.slice(0, 3);
+      byId('focusSub').textContent = q1.length > 3
+        ? `Q1 mein ${q1.length} kaam baaki hain. Abhi sirf ye 3 karein.`
+        : (q1.length ? 'Bas ye kaam. Baaki sab chhupa hai.' : '');
+      byId('focusList').innerHTML = top.length ? top.map((t, i) => `
+        <div class="focus-card">
+          <div class="focus-num">${i + 1}</div>
+          <div class="focus-body">
+            <div class="focus-text">${escapeHtml(t.text)}</div>
+            ${t.alarmTime ? `<div class="focus-meta">Alarm ${escapeHtml(formatTime12Hour(t.alarmTime))}</div>` : ''}
+          </div>
+          <button class="focus-done" onclick="toggleComplete('${t.id}')" title="Done">✔</button>
+        </div>`).join('') : '<div class="focus-empty">🎉 Q1 khali hai!<br>Q2 se ek important kaam Q1 mein laayein.</div>';
+    }
+
+    /* ---------- Banners: subah plan, raat review ---------- */
+    function showBanner(html) {
+      const b = byId('smartBanner');
+      b.innerHTML = html + '<button class="sb-close" onclick="closeSmartBanner()">✕</button>';
+      b.classList.add('active');
+    }
+
+    function closeSmartBanner() {
+      const b = byId('smartBanner');
+      b.classList.remove('active');
+      b.innerHTML = '';
+    }
+
+    function checkMorningPlan() {
+      if (!ruleOn('morningPlanEnabled') || blockedNow()) return;
+      const hr = new Date().getHours();
+      const today = getTodayDateStr();
+      if (hr < 4 || hr >= 12 || settings.lastMorningPlanDate === today) return;
+      const q2 = tasks.filter(t => t.box === 'q2' && !t.completed);
+      if (!q2.length) return;
+      settings.lastMorningPlanDate = today;
+      saveSettings();
+      showBanner(`<div class="sb-title">🌅 Aaj ke Q2 me se kaunsa 1 kaam Q1 me laana hai?</div>
+        <div class="sb-chips">${q2.slice(0, 6).map(t => `<button onclick="morningPick('${t.id}')">${escapeHtml(t.text.length > 26 ? t.text.slice(0, 25) + '…' : t.text)}</button>`).join('')}</div>`);
+    }
+
+    function morningPick(id) {
+      moveTaskToBox(id, 'q1');
+      closeSmartBanner();
+    }
+
+    function nightSummary() {
+      const today = getTodayDateStr();
+      return {
+        done: tasks.filter(t => t.completed && t.completedAt === today).length,
+        left: tasks.filter(t => !t.completed).length
+      };
+    }
+
+    function showNightReview() {
+      const s = nightSummary();
+      showBanner(`<div class="sb-title">🌙 Aaj ${s.done} task complete hue, ${s.left} abhi baaki.</div>
+        <div class="sb-sub">${s.done ? 'Shabash! Kal ke liye Q1 aur Q2 ek baar dekh lein.' : 'Koi baat nahi. Kal ke liye Q1 mein sirf zaruri kaam rakhein.'}</div>`);
+    }
+
+    function checkNightReview() {
+      if (!ruleOn('nightReviewEnabled') || blockedNow()) return;
+      if (new Date().getHours() < 21) return;
+      const today = getTodayDateStr();
+      if (settings.lastNightReviewDate === today) return;
+      settings.lastNightReviewDate = today;
+      saveSettings();
+      showNightReview();
+    }
+
+    function updateSmartRule(key, checked) {
+      markUserInteraction();
+      settings[key] = !!checked;
+      saveSettings();
+    }
+
+    function smartTick() {
+      checkQ4Stale();
+      checkMorningPlan();
+      checkNightReview();
+    }
+
+    /* ---------- Swipe: right = Done, left = Delete / Next quadrant ---------- */
+    function nextBoxOf(box) { return { q1: 'q2', q2: 'q3', q3: 'q4', q4: 'q1' }[box] || 'q2'; }
+
+    function swipeComplete(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      toggleComplete(id);
+      showToast(t.completed ? '✔ Done' : 'Wapas pending');
+    }
+    function swipeDelete(id) { deleteTask(id); showToast('Task delete ho gaya'); }
+    function swipeNext(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      const target = nextBoxOf(t.box);
+      moveTaskToBox(id, target);
+    }
+
+    function initSwipe() {
+      let st = null;
+      function closeAllSwipes(except) {
+        document.querySelectorAll('.task-swipe.show-actions').forEach(w => {
+          if (w === except) return;
+          w.classList.remove('show-actions');
+          const it = w.querySelector('.task-item');
+          if (it) it.style.transform = '';
+        });
+      }
+      document.addEventListener('pointerdown', e => {
+        const w = e.target && e.target.closest ? e.target.closest('.task-swipe') : null;
+        closeAllSwipes(w);
+        if (!w || e.target.closest('button, input, select, a, .swipe-bg')) { st = null; return; }
+        st = { w, item: w.querySelector('.task-item'), id: w.dataset.id, x: e.clientX, y: e.clientY, dx: 0, horiz: null,
+               open: w.classList.contains('show-actions'), pid: e.pointerId };
+      }, true);
+      document.addEventListener('pointermove', e => {
+        if (!st) return;
+        const dx = e.clientX - st.x, dy = e.clientY - st.y;
+        if (st.horiz === null) {
+          if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            st.horiz = true;
+            st.w.classList.add('dragging');
+            try { st.w.setPointerCapture(st.pid); } catch (err) {}
+          } else if (Math.abs(dy) > 10) { st = null; return; }
+          else return;
+        }
+        const base = st.open ? -SWIPE_OPEN : 0;
+        const x = Math.max(-SWIPE_OPEN - 20, Math.min(120, base + dx));
+        st.dx = x;
+        st.item.style.transform = `translateX(${x}px)`;
+        st.w.classList.toggle('show-done', x > 8);
+        st.w.classList.toggle('show-actions', x < -8);
+      }, { passive: true });
+      function end() {
+        if (!st) return;
+        const cur = st;
+        st = null;
+        if (!cur.horiz) return;
+        cur.w.classList.remove('dragging');
+        if (cur.dx > 80) {
+          cur.item.style.transform = '';
+          cur.w.classList.remove('show-done', 'show-actions');
+          swipeComplete(cur.id);
+        } else if (cur.dx < -SWIPE_OPEN / 2) {
+          cur.w.classList.remove('show-done');
+          cur.w.classList.add('show-actions');
+          cur.item.style.transform = `translateX(-${SWIPE_OPEN}px)`;
+        } else {
+          cur.item.style.transform = '';
+          cur.w.classList.remove('show-done', 'show-actions');
+        }
+      }
+      document.addEventListener('pointerup', end, true);
+      document.addEventListener('pointercancel', end, true);
+    }
+
+    function initSmartFeatures() {
+      ['q1LimitEnabled', 'q4ReviewEnabled', 'morningPlanEnabled', 'nightReviewEnabled'].forEach(k => {
+        const box = byId('rule-' + k);
+        if (box) box.checked = ruleOn(k);
+      });
+      refreshAlarmPicks();
+      initSwipe();
+      setTimeout(smartTick, 1500);
+      setInterval(smartTick, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') { tickDoNow(); smartTick(); }
+      });
+    }
+
     window.addEventListener('pointerdown', markUserInteraction, { once: false });
     window.addEventListener('keydown', markUserInteraction, { once: false });
     window.addEventListener('hashchange', () => {
@@ -2534,6 +3100,7 @@ function renderRingtone(name, sr) {
       if (!openDeepAlarmRoute()) handleRouteTarget();
       checkAlarmsTick();
       setInterval(checkAlarmsTick, 1000);
+      initSmartFeatures();
     });
   </script>
 </body>
