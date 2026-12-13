@@ -43,10 +43,10 @@ jobs:
               f.write_text(text)
 
           # Sound repeats until the notification is opened or cleared
-          # Ring until dismissed + open the app full screen (even on lock screen)
+          # Alarm channels only: ring until dismissed + open the app full screen (gentle reminders stay quiet)
           patch('LocalNotificationManager.java',
                 r'(\w+)\s*=\s*mBuilder\.build\(\);',
-                r'\g<0> mBuilder.setFullScreenIntent(\1.contentIntent, true); \1 = mBuilder.build(); \1.flags |= android.app.Notification.FLAG_INSISTENT;')
+                r'\g<0> if (android.os.Build.VERSION.SDK_INT >= 26 && \1.getChannelId() != null && \1.getChannelId().startsWith("fourdo_tone_")) { mBuilder.setFullScreenIntent(\1.contentIntent, true); \1 = mBuilder.build(); \1.flags |= android.app.Notification.FLAG_INSISTENT; }')
           # Use alarm volume instead of notification volume
           patch('NotificationChannelManager.java', r'USAGE_NOTIFICATION\w*', 'USAGE_ALARM')
 
